@@ -12,6 +12,15 @@ spec:
     - name: v1alpha1
       served: true
       referenceable: true
+      additionalPrinterColumns:
+        - name: ID
+          type: string
+          description: ID of the Network, from which the GCP resource names are derived.
+          jsonPath: .spec.parameters.id
+        - name: REGION
+          type: string
+          description: Region the Network is created in.
+          jsonPath: .spec.parameters.region
       schema:
         openAPIV3Schema:
           type: object
