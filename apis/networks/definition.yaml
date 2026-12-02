@@ -66,8 +66,6 @@ spec:
                       type: string
                       default: default
                   required:
-                    - managementPolicies
-                    - providerConfigName
                     - id
                     - region
                   type: object
