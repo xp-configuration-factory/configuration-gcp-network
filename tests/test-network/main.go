@@ -39,8 +39,10 @@ func main() {
 						Metadata:   &metav1.ObjectMeta{Name: ptr.To("ref-gcp-network")},
 						Spec: &platformgcpv1alpha1.NetworkSpec{
 							Parameters: &platformgcpv1alpha1.NetworkSpecParameters{
-								ID:     ptr.To("ref-gcp-network-from-xr"),
-								Region: ptr.To("us-west2"),
+								ID:                 ptr.To("ref-gcp-network-from-xr"),
+								ManagementPolicies: managementPolicies(),
+								ProviderConfigName: ptr.To("default"),
+								Region:             ptr.To("us-west2"),
 							},
 						},
 					},
@@ -139,9 +141,11 @@ func xr(externalNames *map[string]string) metav1alpha1.CompositionTestSpecXr {
 		Metadata:   &metav1.ObjectMeta{Name: ptr.To("ref-gcp-network"), Namespace: ptr.To("default")},
 		Spec: &platformgcpv1alpha1.NetworkSpec{
 			Parameters: &platformgcpv1alpha1.NetworkSpecParameters{
-				ID:            ptr.To("ref-gcp-network-from-xr"),
-				Region:        ptr.To("us-west2"),
-				ExternalNames: externalNames,
+				ID:                 ptr.To("ref-gcp-network-from-xr"),
+				ManagementPolicies: managementPolicies(),
+				ProviderConfigName: ptr.To("default"),
+				Region:             ptr.To("us-west2"),
+				ExternalNames:      externalNames,
 			},
 		},
 	}
@@ -156,7 +160,12 @@ func computeNetwork(crn, externalName string) computev1beta1.Network {
 		APIVersion: ptr.To(computev1beta1.NetworkAPIVersioncomputeGcpMUpboundIoV1Beta1),
 		Kind:       ptr.To(computev1beta1.NetworkKindNetwork),
 		Metadata:   &metav1.ObjectMeta{Annotations: annotations(crn, externalName), Name: ptr.To("ref-gcp-network-from-xr")},
-		Spec:       &computev1beta1.NetworkSpec{ForProvider: &computev1beta1.NetworkSpecForProvider{}},
+		Spec: &computev1beta1.NetworkSpec{
+			ForProvider: &computev1beta1.NetworkSpecForProvider{},
+			ManagementPolicies: &[]computev1beta1.NetworkSpecManagementPoliciesItem{
+				computev1beta1.NetworkSpecManagementPoliciesItemNetworkSpecManagementPoliciesItem,
+			},
+		},
 	}
 }
 
@@ -167,7 +176,17 @@ func computeSubnetwork(crn, externalName string) computev1beta1.Subnetwork {
 		Metadata:   &metav1.ObjectMeta{Annotations: annotations(crn, externalName), Name: ptr.To("ref-gcp-network-from-xr-subnetwork")},
 		Spec: &computev1beta1.SubnetworkSpec{
 			ForProvider: &computev1beta1.SubnetworkSpecForProvider{Region: ptr.To("us-west2")},
+			ManagementPolicies: &[]computev1beta1.SubnetworkSpecManagementPoliciesItem{
+				computev1beta1.SubnetworkSpecManagementPoliciesItemSubnetworkSpecManagementPoliciesItem,
+			},
 		},
+	}
+}
+
+// managementPolicies is the XR default, ["*"].
+func managementPolicies() *[]platformgcpv1alpha1.NetworkSpecParametersManagementPoliciesItem {
+	return &[]platformgcpv1alpha1.NetworkSpecParametersManagementPoliciesItem{
+		platformgcpv1alpha1.NetworkSpecParametersManagementPoliciesItemNetworkSpecParametersManagementPoliciesItem,
 	}
 }
 

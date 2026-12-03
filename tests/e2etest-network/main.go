@@ -27,8 +27,12 @@ func main() {
 			},
 			Spec: &platformgcpv1alpha1.NetworkSpec{
 				Parameters: &platformgcpv1alpha1.NetworkSpecParameters{
-					ID:     ptr.To("configuration-gcp-network-e2e"),
-					Region: ptr.To("us-west2"),
+					ID: ptr.To("configuration-gcp-network-e2e"),
+					ManagementPolicies: &[]platformgcpv1alpha1.NetworkSpecParametersManagementPoliciesItem{
+						platformgcpv1alpha1.NetworkSpecParametersManagementPoliciesItemNetworkSpecParametersManagementPoliciesItem,
+					},
+					ProviderConfigName: ptr.To("default"),
+					Region:             ptr.To("us-west2"),
 				},
 			},
 		},
@@ -64,13 +68,16 @@ func main() {
 				AutoUpgrade: &metav1alpha1.E2ETestSpecCrossplaneAutoUpgrade{
 					Channel: ptr.To(metav1alpha1.E2ETestSpecCrossplaneAutoUpgradeChannelNone),
 				},
+				State:   ptr.To(metav1alpha1.E2ETestSpecCrossplaneStateRunning),
 				Version: ptr.To("2.0.2-up.5"),
 			},
-			DefaultConditions: &[]string{"Ready"},
-			Manifests:         &manifests,
-			ExtraResources:    &extraResources,
-			SkipDelete:        ptr.To(false),
-			TimeoutSeconds:    ptr.To(4500),
+			CleanupTimeoutSeconds: ptr.To(600),
+			SetupTimeoutSeconds:   ptr.To(600),
+			DefaultConditions:     &[]string{"Ready"},
+			Manifests:             &manifests,
+			ExtraResources:        &extraResources,
+			SkipDelete:            ptr.To(false),
+			TimeoutSeconds:        ptr.To(4500),
 		},
 	}
 	out, err := yaml.Marshal(map[string]any{"items": []any{test}})
