@@ -12,6 +12,15 @@ spec:
     - name: v1alpha1
       served: true
       referenceable: true
+      additionalPrinterColumns:
+        - name: ID
+          type: string
+          description: ID of the Network, from which the GCP resource names are derived.
+          jsonPath: .spec.parameters.id
+        - name: REGION
+          type: string
+          description: Region the Network is created in.
+          jsonPath: .spec.parameters.region
       schema:
         openAPIV3Schema:
           type: object
@@ -66,10 +75,46 @@ spec:
                       type: string
                       default: default
                   required:
-                    - managementPolicies
-                    - providerConfigName
                     - id
                     - region
                   type: object
               required:
                 - parameters
+            status:
+              type: object
+              description: Observed state of the Network, maintained by Crossplane.
+              properties:
+                conditions:
+                  type: array
+                  description: >-
+                    Conditions of the Network (such as Ready and Synced), set
+                    by Crossplane.
+                  items:
+                    type: object
+                    description: A condition of the Network.
+                    properties:
+                      type:
+                        type: string
+                        description: Type of the condition, for example Ready or Synced.
+                      status:
+                        type: string
+                        description: Status of the condition, one of True, False or Unknown.
+                      reason:
+                        type: string
+                        description: Machine-readable reason for the last transition of the condition.
+                      message:
+                        type: string
+                        description: Human-readable details about the last transition of the condition.
+                      lastTransitionTime:
+                        type: string
+                        format: date-time
+                        description: Time the condition last changed from one status to another.
+                      observedGeneration:
+                        type: integer
+                        format: int64
+                        description: Generation of the Network the condition was set for.
+                    required:
+                      - type
+                      - status
+                      - lastTransitionTime
+                      - reason
