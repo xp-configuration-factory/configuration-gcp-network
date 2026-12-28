@@ -17,6 +17,16 @@ import (
 )
 
 func main() {
+	// Switches off the default policy, which activates every type: the Network
+	// becomes Ready only if the package's own policy activates all it composes.
+	initResources := resourcesToItems[metav1alpha1.E2ETestSpecInitResourcesItem](
+		map[string]any{
+			"apiVersion": "apiextensions.crossplane.io/v1alpha1",
+			"kind":       "ManagedResourceActivationPolicy",
+			"metadata":   map[string]any{"name": "default"},
+			"spec":       map[string]any{"activate": []string{""}},
+		},
+	)
 	manifests := resourcesToItems[metav1alpha1.E2ETestSpecManifestsItem](
 		platformgcpv1alpha1.Network{
 			APIVersion: ptr.To(platformgcpv1alpha1.NetworkAPIVersiongcpPlatformUpboundIoV1Alpha1),
@@ -74,6 +84,7 @@ func main() {
 			CleanupTimeoutSeconds: ptr.To(600),
 			SetupTimeoutSeconds:   ptr.To(600),
 			DefaultConditions:     &[]string{"Ready"},
+			InitResources:         &initResources,
 			Manifests:             &manifests,
 			ExtraResources:        &extraResources,
 			SkipDelete:            ptr.To(false),

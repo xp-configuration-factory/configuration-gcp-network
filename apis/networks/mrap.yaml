@@ -1,0 +1,10 @@
+# The managed resource types the Network composition creates. Crossplane
+# accepts this kind in a configuration package from v2.0.3 on.
+apiVersion: apiextensions.crossplane.io/v1alpha1
+kind: ManagedResourceActivationPolicy
+metadata:
+  name: configuration-gcp-network
+spec:
+  activate:
+  - networks.compute.gcp.m.upbound.io
+  - subnetworks.compute.gcp.m.upbound.io
